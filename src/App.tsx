@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { ArrowDown, ArrowRight, Code2, Menu, X } from 'lucide-react'
+import { ArrowDown, ArrowRight, Check, Code2, Menu, X } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import logo from './codekarke.svg'
 import { courses, exercises, heroExercise, navigation } from './content'
@@ -47,11 +47,18 @@ function Header() {
 function HeroExercise() {
   const [prediction, setPrediction] = useState('')
   const [checked, setChecked] = useState(false)
+  const correct = prediction === heroExercise.answer
 
   return (
     <div className="code-window">
       <div className="code-toolbar"><Code2 size={17} aria-hidden="true" /> Java code snippet</div>
-      <pre aria-label="Java code example"><code><span className="code-keyword">int</span>{' a = 3;\n'}<span className="code-keyword">int</span>{' b = 4;\nSystem.out.println('}<span className="code-string">"Total: "</span>{' + a + b);'}</code></pre>
+      <pre aria-label="Java code example">
+        <code>
+          <span className="code-keyword">int</span>{' a = '}<span className="code-number">3</span>{';\n'}
+          <span className="code-keyword">int</span>{' b = '}<span className="code-number">4</span>{';\n'}
+          {'System.out.'}<span className="code-method">println</span>{'('}<span className="code-string">"Total: "</span>{' + a + b);'}
+        </code>
+      </pre>
       <form className="hero-exercise" onSubmit={(event) => {
         event.preventDefault()
         if (prediction) setChecked(true)
@@ -73,10 +80,13 @@ function HeroExercise() {
         <button className="answer-button" type="submit" disabled={!prediction}>Check answer <ArrowRight size={16} aria-hidden="true" /></button>
         <div className="hero-feedback" role="status">
           {checked && (
-            <p>
-              <strong>{prediction === heroExercise.answer ? 'Correct!' : `The answer is Total: ${heroExercise.answer}.`}</strong>{' '}
-              {heroExercise.explanation}
-            </p>
+            <div className="feedback-panel" data-result={correct ? 'correct' : 'incorrect'}>
+              {correct ? <Check size={18} aria-hidden="true" /> : <X size={18} aria-hidden="true" />}
+              <p>
+                <strong>{correct ? 'Correct!' : `Incorrect. The answer is Total: ${heroExercise.answer}.`}</strong>{' '}
+                {heroExercise.explanation}
+              </p>
+            </div>
           )}
         </div>
       </form>
@@ -91,9 +101,9 @@ function Hero() {
         <div>
           <h1 id="hero-title">Learn by Doing.<br /><span>Build with AI.</span></h1>
           <p>Write code, solve problems, and build projects you can talk about in your first tech interview.</p>
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
-            <a className="primary-button" href="#courses">Start Learning <ArrowRight size={18} aria-hidden="true" /></a>
-            <a className="text-link" href="#practice">Try a practice exercise <ArrowDown size={15} aria-hidden="true" /></a>
+          <div className="hero-actions">
+            <a className="hero-button primary-button" href="#courses">Start Learning <ArrowRight size={18} aria-hidden="true" /></a>
+            <a className="hero-button outline-button" href="#practice">Try Practice <ArrowDown size={18} aria-hidden="true" /></a>
           </div>
         </div>
         <HeroExercise />

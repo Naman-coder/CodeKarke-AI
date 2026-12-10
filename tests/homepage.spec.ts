@@ -6,7 +6,15 @@ test('loads the homepage and follows the desktop navigation', async ({ page }) =
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Learn by Doing\..*Build with AI\./)
   await expect(page.getByText('Java code snippet', { exact: true })).toBeVisible()
 
-  await page.getByRole('link', { name: 'Start Learning' }).click()
+  const startLearning = page.getByRole('link', { name: 'Start Learning' })
+  const tryPractice = page.getByRole('link', { name: 'Try Practice' })
+  const startBox = (await startLearning.boundingBox())!
+  const practiceBox = (await tryPractice.boundingBox())!
+  expect(practiceBox.height).toBe(startBox.height)
+  expect(practiceBox.x - (startBox.x + startBox.width)).toBe(20)
+  await tryPractice.click()
+  await expect(page).toHaveURL(/#practice$/)
+  await startLearning.click()
   await expect(page).toHaveURL(/#courses$/)
   await expect(page.getByText('Coming Soon', { exact: true })).toHaveCount(4)
 
@@ -26,7 +34,8 @@ test('checks wrong and correct predictions and clears stale feedback', async ({ 
 
   await page.getByRole('radio', { name: 'Total: 12' }).check()
   await checkAnswer.click()
-  await expect(feedback).toContainText('The answer is Total: 34.')
+  await expect(feedback).toContainText('Incorrect. The answer is Total: 34.')
+  await expect(feedback.locator('[data-result="incorrect"]')).toBeVisible()
   await expect(feedback).toContainText('Java appends 3 and then 4 as text')
   await expect(feedback).not.toContainText(/Total: 34[\s\S]*Total: 34/)
 
@@ -34,12 +43,18 @@ test('checks wrong and correct predictions and clears stale feedback', async ({ 
   await expect(feedback).toBeEmpty()
   await checkAnswer.click()
   await expect(feedback).toContainText('Correct!')
+  await expect(feedback.locator('[data-result="correct"]')).toBeVisible()
   await expect(feedback).toContainText('Java appends 3 and then 4 as text')
 })
 
 test('opens and closes mobile navigation and follows a link', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/')
+  const startBox = (await page.getByRole('link', { name: 'Start Learning' }).boundingBox())!
+  const practiceBox = (await page.getByRole('link', { name: 'Try Practice' }).boundingBox())!
+  expect(practiceBox.height).toBe(startBox.height)
+  expect(practiceBox.x).toBe(startBox.x)
+  expect(practiceBox.y - (startBox.y + startBox.height)).toBe(20)
   const toggle = page.getByRole('button', { name: /navigation/ })
   const nav = page.getByRole('navigation', { name: 'Main navigation' })
   await expect(nav).toBeHidden()
