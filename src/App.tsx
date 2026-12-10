@@ -1,21 +1,13 @@
-import { useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
+import { availableTopicIds, courseHref, topicHref } from './java/routes'
+import { progressPercentage, readCourseProgress } from './java/progress'
 import type { ReactNode } from 'react'
 import { ArrowDown, ArrowRight, Check, Code2, Menu, X } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
-import logo from './codekarke.svg'
+import { Brand, brandName } from './Brand'
 import { courses, exercises, heroExercise, navigation } from './content'
 
-const brandName = 'CodeKarke AI'
 const tagline = 'Learn by Doing. Build with AI.'
-
-function Brand() {
-  return (
-    <a className="brand" href="#home">
-      <img className="brand-icon" src={logo} alt="" width="40" height="40" />
-      <span>{brandName}</span>
-    </a>
-  )
-}
 
 function Header() {
   const [open, setOpen] = useState(false)
@@ -121,19 +113,49 @@ function SectionHeading({ id, title, children }: { id: string; title: string; ch
   )
 }
 
-function LearningCard({ icon: Icon, title, description, children }: {
+function LearningCard({ icon: Icon, title, description, badge, children }: {
   icon: LucideIcon
   title: string
   description: string
+  badge?: string
   children: ReactNode
 }) {
   return (
     <article className="learning-card">
-      <span className="card-icon"><Icon size={22} aria-hidden="true" /></span>
+      <div className="card-header">
+        <span className="card-icon"><Icon size={22} aria-hidden="true" /></span>
+        {badge && <span className="difficulty-badge">{badge}</span>}
+      </div>
       <h3>{title}</h3>
       <p>{description}</p>
       <div className="card-action">{children}</div>
     </article>
+  )
+}
+
+function CourseGrid() {
+  const { completed, last } = readCourseProgress()
+  const available = availableTopicIds.length
+
+  return (
+    <div className="course-grid">
+      {courses.map((course) => (
+        <LearningCard key={course.title} {...course} badge={course.difficulty}>
+          {'href' in course ? (
+            <>
+              <div className="card-progress">
+                <span>{available} lessons available</span>
+                <strong>{progressPercentage(completed.length)}%</strong>
+                <progress aria-label="Core Java progress" value={completed.length} max={available} />
+              </div>
+              <a className="hero-button primary-button" href={last ? topicHref(last) : course.href}>
+                {last ? 'Continue Learning' : 'Start Course'} <ArrowRight size={16} aria-hidden="true" />
+              </a>
+            </>
+          ) : <span className="course-status">Coming Soon</span>}
+        </LearningCard>
+      ))}
+    </div>
   )
 }
 
@@ -168,7 +190,30 @@ function PracticeCard({ exercise }: { exercise: (typeof exercises)[number] }) {
   )
 }
 
+const CoreJavaCourse = lazy(() => import('./java/Course'))
+
 export function App() {
+  const [hash, setHash] = useState(() => window.location.hash)
+  useEffect(() => {
+    const updateHash = () => setHash(window.location.hash)
+    window.addEventListener('hashchange', updateHash)
+    return () => window.removeEventListener('hashchange', updateHash)
+  }, [])
+
+  const isCourse = hash === courseHref || hash.startsWith(`${courseHref}/`)
+
+  useEffect(() => {
+    if (!isCourse && hash.startsWith('#') && window.location.hash === hash) {
+      document.getElementById(hash.slice(1))?.scrollIntoView()
+    }
+  }, [isCourse, hash])
+
+  return isCourse
+    ? <Suspense fallback={<p className="container-shell">Loading Core Java…</p>}><CoreJavaCourse topicId={hash.slice(courseHref.length + 1)} /></Suspense>
+    : <Homepage />
+}
+
+function Homepage() {
   return (
     <div id="home">
       <a className="skip-link" href="#main">Skip to content</a>
@@ -177,11 +222,7 @@ export function App() {
         <Hero />
         <section id="courses" className="section-block container-shell" aria-labelledby="courses-title">
           <SectionHeading id="courses-title" title="Courses">From Java basics to building with AI, see what’s coming next.</SectionHeading>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {courses.map((course) => (
-              <LearningCard key={course.title} {...course}><span className="course-status">Coming Soon</span></LearningCard>
-            ))}
-          </div>
+          <CourseGrid />
         </section>
         <section id="practice" className="practice-section" aria-labelledby="practice-title">
           <div className="section-block container-shell">

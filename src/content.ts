@@ -1,4 +1,5 @@
 import { Bug, Coffee, Database, Leaf, ListChecks, Sparkles, Terminal } from 'lucide-react'
+import { courseHref } from './java/routes'
 
 export const navigation = [
   { label: 'Home', href: '#home' },
@@ -8,10 +9,10 @@ export const navigation = [
 ]
 
 export const courses = [
-  { title: 'Core Java', description: 'Learn Java fundamentals and write your first object-oriented programs.', icon: Coffee },
-  { title: 'SQL', description: 'Query, join, and summarize data from relational databases.', icon: Database },
-  { title: 'Spring Boot', description: 'Build Java web applications and create REST APIs.', icon: Leaf },
-  { title: 'AI-Assisted Development', description: 'Use AI tools to plan, write, and review code with confidence.', icon: Sparkles },
+  { title: 'Core Java', description: 'Write your first Java program and practice the language basics.', icon: Coffee, difficulty: 'Beginner', href: courseHref },
+  { title: 'SQL', description: 'Find, combine, and summarize data in a database.', icon: Database, difficulty: 'Beginner' },
+  { title: 'Spring Boot', description: 'Build Java web apps and create APIs that other programs can use.', icon: Leaf, difficulty: 'Intermediate' },
+  { title: 'AI-Assisted Development', description: 'Use AI tools to plan, write, and review code.', icon: Sparkles, difficulty: 'Intermediate' },
 ]
 
 export const heroExercise = {

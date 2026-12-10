@@ -1,5 +1,27 @@
 import { expect, test } from '@playwright/test'
 
+test('shows four, two, and one course columns without horizontal overflow', async ({ page }) => {
+  await page.goto('./#courses')
+  const cards = page.locator('#courses article')
+  await expect(cards).toHaveCount(4)
+
+  for (const [width, columns] of [[1440, 4], [820, 2], [390, 1]]) {
+    await page.setViewportSize({ width, height: 850 })
+    const boxes = await cards.evaluateAll((items) => items.map((item) => {
+      const { x, y, right, bottom, height } = item.getBoundingClientRect()
+      return { x, y, right, bottom, height }
+    }))
+    expect(new Set(boxes.map(({ x }) => x)).size).toBe(columns)
+    expect(new Set(boxes.map(({ height }) => height)).size).toBe(1)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
+    for (let index = 1; index < boxes.length; index++) {
+      const previous = boxes[index - 1]
+      const current = boxes[index]
+      expect(current.y > previous.y ? current.y - previous.bottom : current.x - previous.right).toBeGreaterThan(0)
+    }
+  }
+})
+
 test('loads the homepage and follows the desktop navigation', async ({ page }) => {
   await page.goto('./')
   await expect(page).toHaveTitle(/CodeKarke AI/)
@@ -17,7 +39,7 @@ test('loads the homepage and follows the desktop navigation', async ({ page }) =
   await expect(page).toHaveURL(/#practice$/)
   await startLearning.click()
   await expect(page).toHaveURL(/#courses$/)
-  await expect(page.getByText('Coming Soon', { exact: true })).toHaveCount(4)
+  await expect(page.getByText('Coming Soon', { exact: true })).toHaveCount(3)
 
   const nav = page.getByRole('navigation', { name: 'Main navigation' })
   for (const [label, id] of [['Practice', 'practice'], ['Courses', 'courses'], ['About', 'about'], ['Home', 'home']]) {
