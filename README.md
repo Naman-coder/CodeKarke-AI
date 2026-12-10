@@ -8,6 +8,13 @@ Core Java, SQL, Spring Boot, and AI-Assisted Development courses are coming soon
 
 ## Run locally
 
-Install the dependencies with `npm install`, then start the site with `npm run dev`. Open the local URL printed in the terminal.
+Use Node.js 24 LTS with the npm version that comes with it. Check your version with `node --version`.
 
-Run `npm run build` to check the TypeScript and create the production site in `dist/`.
+1. Run `npm ci` to install the locked dependencies.
+2. Run `npm run dev` and open the local URL printed in the terminal.
+
+Run `npm run typecheck` to check TypeScript or `npm run build` to check TypeScript and create the production site in `dist/`.
+
+## Run browser tests
+
+Run `npx playwright install chromium` once, then run `npm test`. Playwright starts and stops a local Vite server automatically.

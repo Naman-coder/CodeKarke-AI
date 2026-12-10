@@ -17,7 +17,7 @@ export const courses = [
 export const heroExercise = {
   choices: ['12', '34', '7'],
   answer: '34',
-  explanation: 'Java reads the expression from left to right. When + follows text, Java joins the next value to the text. It joins 3 and then 4, so the output is Total: 34.',
+  explanation: 'Java evaluates these + operations from left to right. Because the first value is a string, Java appends 3 and then 4 as text instead of adding the numbers.',
 }
 
 export const exercises = [
@@ -51,4 +51,3 @@ export const exercises = [
     explanation: 'WHERE filters individual rows before GROUP BY. HAVING filters the resulting groups.',
   },
 ]
-

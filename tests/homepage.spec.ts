@@ -1,0 +1,76 @@
+import { expect, test } from '@playwright/test'
+
+test('loads the homepage and follows the desktop navigation', async ({ page }) => {
+  await page.goto('/')
+  await expect(page).toHaveTitle(/CodeKarke AI/)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Learn by Doing\..*Build with AI\./)
+  await expect(page.getByText('Java code snippet', { exact: true })).toBeVisible()
+
+  await page.getByRole('link', { name: 'Start Learning' }).click()
+  await expect(page).toHaveURL(/#courses$/)
+  await expect(page.getByText('Coming Soon', { exact: true })).toHaveCount(4)
+
+  const nav = page.getByRole('navigation', { name: 'Main navigation' })
+  for (const [label, id] of [['Practice', 'practice'], ['Courses', 'courses'], ['About', 'about'], ['Home', 'home']]) {
+    await nav.getByRole('link', { name: label, exact: true }).click()
+    await expect(page).toHaveURL(new RegExp(`#${id}$`))
+    await expect(page.locator(`#${id}`)).toBeInViewport()
+  }
+})
+
+test('checks wrong and correct predictions and clears stale feedback', async ({ page }) => {
+  await page.goto('/')
+  const checkAnswer = page.getByRole('button', { name: 'Check answer' })
+  const feedback = page.getByRole('status')
+  await expect(checkAnswer).toBeDisabled()
+
+  await page.getByRole('radio', { name: 'Total: 12' }).check()
+  await checkAnswer.click()
+  await expect(feedback).toContainText('The answer is Total: 34.')
+  await expect(feedback).toContainText('Java appends 3 and then 4 as text')
+  await expect(feedback).not.toContainText(/Total: 34[\s\S]*Total: 34/)
+
+  await page.getByRole('radio', { name: 'Total: 34' }).check()
+  await expect(feedback).toBeEmpty()
+  await checkAnswer.click()
+  await expect(feedback).toContainText('Correct!')
+  await expect(feedback).toContainText('Java appends 3 and then 4 as text')
+})
+
+test('opens and closes mobile navigation and follows a link', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/')
+  const toggle = page.getByRole('button', { name: /navigation/ })
+  const nav = page.getByRole('navigation', { name: 'Main navigation' })
+  await expect(nav).toBeHidden()
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+
+  await toggle.click()
+  await expect(nav).toBeVisible()
+  await expect(toggle).toHaveAccessibleName('Close navigation')
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+  await toggle.click()
+  await expect(nav).toBeHidden()
+
+  await toggle.click()
+  await nav.getByRole('link', { name: 'Practice' }).click()
+  await expect(page).toHaveURL(/#practice$/)
+  await expect(nav).toBeHidden()
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+})
+
+test('opens a named practice exercise and shows feedback for both answers', async ({ page }) => {
+  await page.goto('/#practice')
+  const exercise = page.getByRole('article').filter({ has: page.getByRole('heading', { name: 'Debug the Code' }) })
+  const disclosure = exercise.locator('summary')
+  for (const title of ['Predict the Output', 'Debug the Code', 'Practice Quiz']) {
+    await expect(page.locator('summary').and(page.getByLabel(`Try exercise: ${title}`, { exact: true }))).toHaveCount(1)
+  }
+
+  await disclosure.focus()
+  await page.keyboard.press('Enter')
+  await exercise.getByRole('radio', { name: 'Start at i = 1' }).check()
+  await expect(exercise.getByText('Try again.')).toBeVisible()
+  await exercise.getByRole('radio', { name: 'Change <= to <' }).check()
+  await expect(exercise.getByText(/Correct! The last valid index/)).toBeVisible()
+})

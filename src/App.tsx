@@ -50,7 +50,7 @@ function HeroExercise() {
 
   return (
     <div className="code-window">
-      <div className="code-toolbar"><Code2 size={17} aria-hidden="true" /> Main.java <span>Java</span></div>
+      <div className="code-toolbar"><Code2 size={17} aria-hidden="true" /> Java code snippet</div>
       <pre aria-label="Java code example"><code><span className="code-keyword">int</span>{' a = 3;\n'}<span className="code-keyword">int</span>{' b = 4;\nSystem.out.println('}<span className="code-string">"Total: "</span>{' + a + b);'}</code></pre>
       <form className="hero-exercise" onSubmit={(event) => {
         event.preventDefault()
@@ -74,7 +74,7 @@ function HeroExercise() {
         <div className="hero-feedback" role="status">
           {checked && (
             <p>
-              <strong>{prediction === heroExercise.answer ? 'Correct!' : 'The answer is Total: 34.'}</strong>{' '}
+              <strong>{prediction === heroExercise.answer ? 'Correct!' : `The answer is Total: ${heroExercise.answer}.`}</strong>{' '}
               {heroExercise.explanation}
             </p>
           )}
@@ -133,7 +133,7 @@ function PracticeCard({ exercise }: { exercise: (typeof exercises)[number] }) {
   return (
     <LearningCard {...exercise}>
       <details className="exercise">
-        <summary>Try exercise <ArrowRight size={16} aria-hidden="true" /></summary>
+        <summary aria-label={`Try exercise: ${exercise.title}`}>Try exercise <ArrowRight size={16} aria-hidden="true" /></summary>
         <fieldset className="mt-4">
           <legend>{exercise.prompt}</legend>
           {exercise.code && <pre className="exercise-code"><code>{exercise.code}</code></pre>}

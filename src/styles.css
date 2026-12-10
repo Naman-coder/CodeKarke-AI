@@ -43,7 +43,6 @@
 .code-window { min-width: 0; overflow: hidden; border-radius: .9rem; border: 1px solid #31514e; background: var(--editor); color: var(--background); box-shadow: 0 16px 32px #102a2818; animation: enter .45s ease-out both; }
 @keyframes enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 .code-toolbar { display: flex; align-items: center; gap: .55rem; border-bottom: 1px solid #31514e; padding: .8rem 1.1rem; color: #dcece7; font-size: .85rem; }
-.code-toolbar span { margin-left: auto; color: #b6cfca; }
 .code-window pre { overflow: auto; padding: 1rem 1.1rem; font-size: clamp(.75rem, 1.2vw, .95rem); line-height: 1.8; }
 .code-keyword { color: #8ed6cd; }
 .code-string { color: #ffad90; }
