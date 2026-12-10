@@ -1,13 +1,14 @@
 import { expect, test } from '@playwright/test'
 
 test('loads the homepage and follows the desktop navigation', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('./')
   await expect(page).toHaveTitle(/CodeKarke AI/)
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Learn by Doing\..*Build with AI\./)
   await expect(page.getByText('Java code snippet', { exact: true })).toBeVisible()
 
   const startLearning = page.getByRole('link', { name: 'Start Learning' })
   const tryPractice = page.getByRole('link', { name: 'Try Practice' })
+  await expect(startLearning).toHaveCSS('background-color', 'rgb(6, 78, 74)')
   const startBox = (await startLearning.boundingBox())!
   const practiceBox = (await tryPractice.boundingBox())!
   expect(practiceBox.height).toBe(startBox.height)
@@ -21,13 +22,34 @@ test('loads the homepage and follows the desktop navigation', async ({ page }) =
   const nav = page.getByRole('navigation', { name: 'Main navigation' })
   for (const [label, id] of [['Practice', 'practice'], ['Courses', 'courses'], ['About', 'about'], ['Home', 'home']]) {
     await nav.getByRole('link', { name: label, exact: true }).click()
-    await expect(page).toHaveURL(new RegExp(`#${id}$`))
+    await expect(page).toHaveURL(`./#${id}`)
     await expect(page.locator(`#${id}`)).toBeInViewport()
   }
 })
 
+test('loads the logo and favicon from the site path', async ({ page }) => {
+  await page.goto('./')
+  const base = new URL('./', page.url())
+  const logos = page.locator('img.brand-icon')
+  await expect(logos).toHaveCount(2)
+
+  for (const logo of await logos.all()) {
+    await expect(logo).toHaveJSProperty('complete', true)
+    expect(await logo.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0)
+    const src = await logo.evaluate((image: HTMLImageElement) => image.currentSrc)
+    // Vite may inline a small SVG instead of serving it as a separate file.
+    expect(src.startsWith(base.href) || src.startsWith('data:image/svg+xml,')).toBe(true)
+  }
+
+  const favicon = await page.locator('link[rel="icon"]').evaluate((link: HTMLLinkElement) => link.href)
+  expect(favicon).toContain(base.href)
+  const response = await page.request.get(favicon)
+  await expect(response).toBeOK()
+  expect(response.headers()['content-type']).toContain('image/svg+xml')
+})
+
 test('checks wrong and correct predictions and clears stale feedback', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('./')
   const checkAnswer = page.getByRole('button', { name: 'Check answer' })
   const feedback = page.getByRole('status')
   await expect(checkAnswer).toBeDisabled()
@@ -49,7 +71,7 @@ test('checks wrong and correct predictions and clears stale feedback', async ({ 
 
 test('opens and closes mobile navigation and follows a link', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto('/')
+  await page.goto('./')
   const startBox = (await page.getByRole('link', { name: 'Start Learning' }).boundingBox())!
   const practiceBox = (await page.getByRole('link', { name: 'Try Practice' }).boundingBox())!
   expect(practiceBox.height).toBe(startBox.height)
@@ -75,7 +97,7 @@ test('opens and closes mobile navigation and follows a link', async ({ page }) =
 })
 
 test('opens a named practice exercise and shows feedback for both answers', async ({ page }) => {
-  await page.goto('/#practice')
+  await page.goto('./#practice')
   const exercise = page.getByRole('article').filter({ has: page.getByRole('heading', { name: 'Debug the Code' }) })
   const disclosure = exercise.locator('summary')
   for (const title of ['Predict the Output', 'Debug the Code', 'Practice Quiz']) {
